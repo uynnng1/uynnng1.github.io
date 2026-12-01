@@ -41,6 +41,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
       margin-bottom: 20px;
       border-bottom: 1px solid var(--border-color);
       padding-bottom: 12px;
@@ -57,6 +59,31 @@
       font-weight: 700;
       text-decoration: none;
       color: var(--text-main);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      padding: 6px 10px;
+      border-radius: 6px;
+    }
+
+    .nav-links a:hover {
+      background: #f0f0eb;
+      color: var(--text-main);
+    }
+
+    .nav-links a.active {
+      background: #e8eef5;
+      color: var(--accent-blue);
     }
 
     .main-container {
@@ -229,9 +256,15 @@
 
   <header class="top-nav">
     <div class="brand-area">
-      <a href="#" class="brand">UtilBox</a>
+      <a href="index.html" class="brand">UtilBox</a>
       <span style="font-size: 0.95rem; font-weight: 600; color: var(--text-sub);">사소·단단 선물거래 시뮬레이터</span>
     </div>
+    <nav class="nav-links" aria-label="주 메뉴">
+      <a href="index.html">홈</a>
+      <a href="generator.html">숫자 조합 생성기</a>
+      <a href="lotto.html">로또 무작위 조합기</a>
+      <a href="calc.html" class="active">선물거래 시뮬레이터</a>
+    </nav>
   </header>
 
   <main class="main-container">
@@ -241,7 +274,6 @@
         <p>배율과 투자금을 설정하고 슬라이더를 움직여 가격 변동에 따른 청산가와 잔고 변화를 확인하세요.</p>
       </div>
 
-      <!-- 자본금 및 좌우 드래그 슬라이더 박스 -->
       <div class="compact-simulator-box">
         <div class="sim-row">
           <span>실제 총자본금:</span>
@@ -251,7 +283,6 @@
           <span>가격/손익 변동폭 (슬라이더):</span>
           <span id="sliderValDisplay" style="font-weight: 600; color: var(--accent-blue);">0% (현재가)</span>
         </div>
-        <!-- 좌우 드래그 슬라이더 (-50% ~ +50% 가격 변동 가정) -->
         <input type="range" id="marketSlider" class="range-slider" min="-50" max="50" value="0" step="1" oninput="calculateAll()">
         <div class="sim-row" style="border-top: 1px solid #ddd; padding-top: 4px; margin-top: 2px;">
           <span style="color: var(--text-sub);">남은 유동금액 (증거금):</span>
@@ -260,7 +291,6 @@
       </div>
     </div>
 
-    <!-- 포지션 리스트 테이블 -->
     <div class="table-responsive">
       <table class="exchange-table">
         <thead>
@@ -317,7 +347,6 @@
       <button class="add-btn" onclick="addRow()" style="background: var(--accent-blue); padding: 8px 16px; font-weight: 600;">+ 모의 포지션 추가</button>
     </div>
 
-    <!-- 하단 요약 카드 -->
     <div class="summary-grid">
       <div class="summary-item">
         <span class="label">총 자본금</span>
@@ -325,7 +354,7 @@
       </div>
       <div class="summary-item">
         <span class="label">총 투자금 합계</span>
-        <span class="val" id="sumInvestAmt">₩0</span>
+        <span class="val" id="sumInvestAmt">$0</span>
       </div>
       <div class="summary-item">
         <span class="label">가상 증거금 잔액</span>
@@ -347,7 +376,6 @@
       const realCap = parseFloat(document.getElementById('realTotalCap').value) || 0;
       const sliderVal = parseInt(document.getElementById('marketSlider').value) || 0;
 
-      // 슬라이더 텍스트 표시
       document.getElementById('sliderValDisplay').innerText = sliderVal === 0 ? "0% (현재가)" : (sliderVal > 0 ? `+${sliderVal}% (가격 상승)` : `${sliderVal}% (가격 하락)`);
 
       const rows = document.querySelectorAll('#positionTableBody tr');
@@ -355,19 +383,17 @@
       let totalPnLSum = 0;
 
       rows.forEach(row => {
-        const positionType = row.querySelector('select').value; // long 또는 short
+        const positionType = row.querySelector('select').value;
         const lev = parseFloat(row.querySelector('.lev-input').value) || 1;
-        const investMargin = parseFloat(row.querySelector('.margin-input').value) || 0; // 투자 증거금
+        const investMargin = parseFloat(row.querySelector('.margin-input').value) || 0;
         const entry = parseFloat(row.querySelector('.entry-input').value) || 0;
 
         totalInvest += investMargin;
 
-        // 가상 Mark Price 계산 (슬라이더 변동률 반영)
         const markPrice = entry * (1 + (sliderVal / 100));
         row.querySelector('.mark-price-disp').innerText = markPrice > 1 ? markPrice.toFixed(4) : markPrice.toFixed(6);
 
-        // 청산가 계산 (간이 공식: 롱은 진입가 * (1 - 1/배율 + MMR), 숏은 진입가 * (1 + 1/배율 - MMR))
-        const mmr = 0.005; // 유지마진율 0.5% 가정
+        const mmr = 0.005;
         let liqPrice = 0;
         if (positionType === 'long') {
           liqPrice = entry * (1 - (1 / lev) + mmr);
@@ -377,8 +403,7 @@
         }
         row.querySelector('.liq-price-disp').innerText = liqPrice > 1 ? liqPrice.toFixed(4) : liqPrice.toFixed(6);
 
-        // Floating PnL 계산 (수익금 = 투자금 * 배율 * 가격변동률)
-        let priceRatio = (markPrice - entry) / entry;
+        let priceRatio = entry > 0 ? (markPrice - entry) / entry : 0;
         if (positionType === 'short') priceRatio = -priceRatio;
 
         const pnlUsd = investMargin * lev * priceRatio;
@@ -391,7 +416,6 @@
         pnlSpan.classList.add(pnlUsd >= 0 ? 'text-green' : 'text-red');
       });
 
-      // 총자본금 및 남은 증거금 연동
       const currentReserve = realCap + totalPnLSum;
       document.getElementById('sumTotalCap').innerText = '₩' + realCap.toLocaleString();
       document.getElementById('sumInvestAmt').innerText = '$' + totalInvest.toLocaleString();
@@ -436,7 +460,6 @@
       calculateAll();
     }
 
-    // 최초 실행
     calculateAll();
   </script>
 </body>
